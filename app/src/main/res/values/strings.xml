@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">Sentinel Vision</string>
+    <string name="nav_invoices">Invoices</string>
+    <string name="nav_clients">Clients</string>
+    <string name="nav_catalog">Catalog</string>
+    <string name="nav_profile">Profile</string>
+    <string name="new_invoice">New Invoice</string>
+    <string name="sale_invoice">Sale Invoice</string>
+    <string name="share_pdf">Share PDF</string>
+    <string name="record_payment">Record Payment</string>
+    <string name="edit_invoice">Edit Invoice</string>
+    <string name="duplicate_invoice">Duplicate</string>
+    <string name="delete_invoice">Delete</string>
+</resources>

@@ -1,0 +1,345 @@
+{
+  "entities": {
+    "CloudProfile": {
+      "title": "CloudProfile",
+      "description": "Seller business profile and bank/UPI payment configuration synced to Firestore for an authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase user UID owning this profile."
+        },
+        "companyName": {
+          "type": "string",
+          "description": "Registered seller or CCTV installation company name."
+        },
+        "tagline": {
+          "type": "string",
+          "description": "Business tagline or specialization subtitle."
+        },
+        "addressLine": {
+          "type": "string",
+          "description": "Full shop or office address with PIN code."
+        },
+        "phone": {
+          "type": "string",
+          "description": "Contact phone number."
+        },
+        "email": {
+          "type": "string",
+          "description": "Business contact email."
+        },
+        "gstin": {
+          "type": "string",
+          "description": "Seller GST Identification Number."
+        },
+        "stateName": {
+          "type": "string",
+          "description": "State code and state name."
+        },
+        "bankName": {
+          "type": "string",
+          "description": "Bank name and branch."
+        },
+        "accountNumber": {
+          "type": "string",
+          "description": "Bank account number."
+        },
+        "ifscCode": {
+          "type": "string",
+          "description": "Bank IFSC code."
+        },
+        "accountHolderName": {
+          "type": "string",
+          "description": "Bank account holder name."
+        },
+        "upiId": {
+          "type": "string",
+          "description": "UPI VPA ID for generating scannable payment QR codes."
+        },
+        "nextInvoiceNumber": {
+          "type": "integer",
+          "description": "Next sequential invoice number counter."
+        },
+        "defaultGstRate": {
+          "type": "number",
+          "description": "Default total GST percentage."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "companyName",
+        "upiId",
+        "nextInvoiceNumber",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudClient": {
+      "title": "CloudClient",
+      "description": "Customer or commercial client directory record synced to Firestore.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase user UID owning this client."
+        },
+        "localId": {
+          "type": "integer",
+          "description": "Local Room primary key identifier."
+        },
+        "name": {
+          "type": "string",
+          "description": "Client or firm display name."
+        },
+        "phone": {
+          "type": "string",
+          "description": "Client phone number."
+        },
+        "address": {
+          "type": "string",
+          "description": "Client billing or installation site address."
+        },
+        "gstin": {
+          "type": "string",
+          "description": "Client GSTIN if registered."
+        },
+        "stateName": {
+          "type": "string",
+          "description": "Client state code and name."
+        },
+        "email": {
+          "type": "string",
+          "description": "Client email address."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Installation site notes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudCatalogItem": {
+      "title": "CloudCatalogItem",
+      "description": "CCTV hardware or installation service catalog item with warranty clause synced to Firestore.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase user UID owning this catalog item."
+        },
+        "localId": {
+          "type": "integer",
+          "description": "Local Room primary key identifier."
+        },
+        "name": {
+          "type": "string",
+          "description": "Equipment or service description."
+        },
+        "warrantyNote": {
+          "type": "string",
+          "description": "Warranty or guarantee clause sub-line."
+        },
+        "category": {
+          "type": "string",
+          "description": "Equipment category (Cameras, Recorders & PoE, Storage, Cables & Accessories, Services)."
+        },
+        "hsnSac": {
+          "type": "string",
+          "description": "HSN or SAC tax code."
+        },
+        "unitPrice": {
+          "type": "number",
+          "description": "Default price per unit in INR."
+        },
+        "unitName": {
+          "type": "string",
+          "description": "Unit of measurement (Nos, Mtr, Point, Set)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "category",
+        "unitPrice",
+        "unitName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudInvoice": {
+      "title": "CloudInvoice",
+      "description": "Sale Invoice record synced to Firestore under the authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase user UID owning this invoice."
+        },
+        "localId": {
+          "type": "integer",
+          "description": "Local Room primary key identifier."
+        },
+        "invoiceNumber": {
+          "type": "string",
+          "description": "Human-readable invoice number (e.g. 641)."
+        },
+        "invoiceDate": {
+          "type": "string",
+          "description": "Formatted invoice date (DD-MM-YYYY)."
+        },
+        "invoiceTime": {
+          "type": "string",
+          "description": "Formatted invoice time."
+        },
+        "poDate": {
+          "type": "string",
+          "description": "Formatted PO date."
+        },
+        "clientName": {
+          "type": "string",
+          "description": "Billed client or firm name."
+        },
+        "clientAddress": {
+          "type": "string",
+          "description": "Billed client address."
+        },
+        "clientPhone": {
+          "type": "string",
+          "description": "Billed client phone."
+        },
+        "clientGstin": {
+          "type": "string",
+          "description": "Billed client GSTIN."
+        },
+        "gstEnabled": {
+          "type": "boolean",
+          "description": "Whether CGST/SGST tax is enabled on this invoice."
+        },
+        "gstRate": {
+          "type": "number",
+          "description": "Total GST percentage applied."
+        },
+        "subTotal": {
+          "type": "number",
+          "description": "Line items sub-total before tax in INR."
+        },
+        "cgstAmount": {
+          "type": "number",
+          "description": "CGST tax amount in INR."
+        },
+        "sgstAmount": {
+          "type": "number",
+          "description": "SGST tax amount in INR."
+        },
+        "totalAmount": {
+          "type": "number",
+          "description": "Grand total invoice amount in INR."
+        },
+        "receivedAmount": {
+          "type": "number",
+          "description": "Amount received so far in INR."
+        },
+        "balanceAmount": {
+          "type": "number",
+          "description": "Remaining balance due in INR."
+        },
+        "totalQuantity": {
+          "type": "integer",
+          "description": "Total quantity across all line items."
+        },
+        "itemsSummary": {
+          "type": "string",
+          "description": "Compact summary of line items on the invoice."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Additional invoice notes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "invoiceNumber",
+        "invoiceDate",
+        "clientName",
+        "gstEnabled",
+        "totalAmount",
+        "receivedAmount",
+        "balanceAmount",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/profile/{profileId}": {
+      "schema": {
+        "$ref": "#/entities/CloudProfile"
+      },
+      "description": "Stores the authenticated seller's business profile and bank/UPI settings."
+    },
+    "/users/{userId}/clients/{clientId}": {
+      "schema": {
+        "$ref": "#/entities/CloudClient"
+      },
+      "description": "Stores the authenticated seller's saved customer directory."
+    },
+    "/users/{userId}/catalog/{itemId}": {
+      "schema": {
+        "$ref": "#/entities/CloudCatalogItem"
+      },
+      "description": "Stores the authenticated seller's CCTV equipment and service catalog."
+    },
+    "/users/{userId}/invoices/{invoiceId}": {
+      "schema": {
+        "$ref": "#/entities/CloudInvoice"
+      },
+      "description": "Stores the authenticated seller's Sale Invoices and payment tracking records."
+    }
+  }
+}

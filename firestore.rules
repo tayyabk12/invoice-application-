@@ -1,0 +1,240 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isOptString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isOptNumber(data, key, minVal, maxVal) {
+      return !(key in data) || ((data[key] is int || data[key] is float) && data[key] >= minVal && data[key] <= maxVal);
+    }
+
+    // 1. CloudProfile validation
+    function isValidCloudProfile(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId == request.auth.uid &&
+             data.companyName is string && data.companyName.size() >= 1 && data.companyName.size() <= 120 &&
+             data.upiId is string && data.upiId.size() <= 120 &&
+             data.nextInvoiceNumber is int && data.nextInvoiceNumber >= 1 && data.nextInvoiceNumber <= 9999999 &&
+             isOptString(data, 'tagline', 200) &&
+             isOptString(data, 'addressLine', 300) &&
+             isOptString(data, 'phone', 40) &&
+             isOptString(data, 'email', 120) &&
+             isOptString(data, 'gstin', 40) &&
+             isOptString(data, 'stateName', 80) &&
+             isOptString(data, 'bankName', 150) &&
+             isOptString(data, 'accountNumber', 60) &&
+             isOptString(data, 'ifscCode', 40) &&
+             isOptString(data, 'accountHolderName', 120) &&
+             isOptNumber(data, 'defaultGstRate', 0, 50);
+    }
+
+    // 2. CloudClient validation
+    function isValidCloudClient(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId == request.auth.uid &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+             (!('localId' in data) || (data.localId is int && data.localId >= 0)) &&
+             isOptString(data, 'phone', 40) &&
+             isOptString(data, 'address', 300) &&
+             isOptString(data, 'gstin', 40) &&
+             isOptString(data, 'stateName', 80) &&
+             isOptString(data, 'email', 120) &&
+             isOptString(data, 'notes', 400);
+    }
+
+    // 3. CloudCatalogItem validation
+    function isValidCloudCatalogItem(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId == request.auth.uid &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 150 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 80 &&
+             (data.unitPrice is int || data.unitPrice is float) && data.unitPrice >= 0 && data.unitPrice <= 10000000 &&
+             data.unitName is string && data.unitName.size() >= 1 && data.unitName.size() <= 30 &&
+             (!('localId' in data) || (data.localId is int && data.localId >= 0)) &&
+             isOptString(data, 'warrantyNote', 200) &&
+             isOptString(data, 'hsnSac', 40);
+    }
+
+    // 4. CloudInvoice validation
+    function isValidCloudInvoice(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId == request.auth.uid &&
+             data.invoiceNumber is string && data.invoiceNumber.size() >= 1 && data.invoiceNumber.size() <= 50 &&
+             data.invoiceDate is string && data.invoiceDate.size() >= 1 && data.invoiceDate.size() <= 40 &&
+             data.clientName is string && data.clientName.size() >= 1 && data.clientName.size() <= 120 &&
+             data.gstEnabled is bool &&
+             (data.totalAmount is int || data.totalAmount is float) && data.totalAmount >= 0 && data.totalAmount <= 100000000 &&
+             (data.receivedAmount is int || data.receivedAmount is float) && data.receivedAmount >= 0 && data.receivedAmount <= 100000000 &&
+             (data.balanceAmount is int || data.balanceAmount is float) && data.balanceAmount >= 0 && data.balanceAmount <= 100000000 &&
+             (!('localId' in data) || (data.localId is int && data.localId >= 0)) &&
+             isOptString(data, 'invoiceTime', 40) &&
+             isOptString(data, 'poDate', 40) &&
+             isOptString(data, 'clientAddress', 300) &&
+             isOptString(data, 'clientPhone', 40) &&
+             isOptString(data, 'clientGstin', 40) &&
+             isOptNumber(data, 'gstRate', 0, 50) &&
+             isOptNumber(data, 'subTotal', 0, 100000000) &&
+             isOptNumber(data, 'cgstAmount', 0, 100000000) &&
+             isOptNumber(data, 'sgstAmount', 0, 100000000) &&
+             (!('totalQuantity' in data) || (data.totalQuantity is int && data.totalQuantity >= 0)) &&
+             isOptString(data, 'itemsSummary', 1000) &&
+             isOptString(data, 'notes', 500);
+    }
+
+    match /users/{userId}/profile/{profileId} {
+      allow get: if isOwner(userId) && isValidId(profileId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(profileId) &&
+                       incoming().keys().hasAll(['userId', 'companyName', 'upiId', 'nextInvoiceNumber', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'companyName', 'tagline', 'addressLine', 'phone', 'email',
+                         'gstin', 'stateName', 'bankName', 'accountNumber', 'ifscCode',
+                         'accountHolderName', 'upiId', 'nextInvoiceNumber', 'defaultGstRate',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidCloudProfile(incoming(), userId) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(profileId) &&
+                       isValidCloudProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'companyName', 'tagline', 'addressLine', 'phone', 'email',
+                         'gstin', 'stateName', 'bankName', 'accountNumber', 'ifscCode',
+                         'accountHolderName', 'upiId', 'nextInvoiceNumber', 'defaultGstRate',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(profileId);
+    }
+
+    match /users/{userId}/clients/{clientId} {
+      allow get: if isOwner(userId) && isValidId(clientId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(clientId) &&
+                       incoming().keys().hasAll(['userId', 'name', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'localId', 'name', 'phone', 'address', 'gstin',
+                         'stateName', 'email', 'notes', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidCloudClient(incoming(), userId) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(clientId) &&
+                       isValidCloudClient(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'localId', 'name', 'phone', 'address', 'gstin',
+                         'stateName', 'email', 'notes', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(clientId);
+    }
+
+    match /users/{userId}/catalog/{itemId} {
+      allow get: if isOwner(userId) && isValidId(itemId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(itemId) &&
+                       incoming().keys().hasAll(['userId', 'name', 'category', 'unitPrice', 'unitName', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'localId', 'name', 'warrantyNote', 'category',
+                         'hsnSac', 'unitPrice', 'unitName', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidCloudCatalogItem(incoming(), userId) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(itemId) &&
+                       isValidCloudCatalogItem(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'localId', 'name', 'warrantyNote', 'category',
+                         'hsnSac', 'unitPrice', 'unitName', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(itemId);
+    }
+
+    match /users/{userId}/invoices/{invoiceId} {
+      allow get: if isOwner(userId) && isValidId(invoiceId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(invoiceId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'invoiceNumber', 'invoiceDate', 'clientName',
+                         'gstEnabled', 'totalAmount', 'receivedAmount', 'balanceAmount',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'localId', 'invoiceNumber', 'invoiceDate', 'invoiceTime',
+                         'poDate', 'clientName', 'clientAddress', 'clientPhone', 'clientGstin',
+                         'gstEnabled', 'gstRate', 'subTotal', 'cgstAmount', 'sgstAmount',
+                         'totalAmount', 'receivedAmount', 'balanceAmount', 'totalQuantity',
+                         'itemsSummary', 'notes', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidCloudInvoice(incoming(), userId) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(invoiceId) &&
+                       isValidCloudInvoice(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'localId', 'invoiceNumber', 'invoiceDate', 'invoiceTime',
+                         'poDate', 'clientName', 'clientAddress', 'clientPhone', 'clientGstin',
+                         'gstEnabled', 'gstRate', 'subTotal', 'cgstAmount', 'sgstAmount',
+                         'totalAmount', 'receivedAmount', 'balanceAmount', 'totalQuantity',
+                         'itemsSummary', 'notes', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(invoiceId);
+    }
+  }
+}

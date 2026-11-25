@@ -1,0 +1,6 @@
+{
+  "name": "Sentinel Vision",
+  "description": "Local CCTV & security installation invoice maker with A4 PDF export, auto-generated UPI QR codes, GST support, equipment catalog, and client payment tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
